@@ -1177,6 +1177,19 @@ class ChatAgentHandler(HandlerBase, ABC):
             registry.register(GetCurrentTimeTool())
             registry.register(GetSystemInfoTool())
 
+        if config.tool_use.enabled:
+            try:
+                from handlers.agent.tools.meetagent_tools import (
+                    CreateJiraTicketTool,
+                    PostSlackMessageTool,
+                    AgentBroadcastTool,
+                )
+                registry.register(CreateJiraTicketTool())
+                registry.register(PostSlackMessageTool())
+                registry.register(AgentBroadcastTool())
+            except Exception as e:
+                logger.warning(f"[ChatAgent] MeetAgent tools skipped: {e}")
+
         logger.info(
             f"[ChatAgent] ToolRegistry initialized with {len(registry.tool_names)} tools: "
             f"{registry.tool_names}"

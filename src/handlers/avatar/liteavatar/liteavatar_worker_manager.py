@@ -13,8 +13,17 @@ class LiteAvatarWorkerManager:
         self.config = config
         self.lite_avatar_workers = []
         for _ in range(concurrent_limit):
-            self.lite_avatar_workers.append(LiteAvatarWorker(handler_root, config))
-            time.sleep(5)
+            worker = LiteAvatarWorker(handler_root, config)
+            self.lite_avatar_workers.append(worker)
+            # warm-up (JIT compilation on first run) takes ~35-40s on CPU
+            logger.info("Waiting for avatar worker process to initialize (up to 90s)...")
+            for i in range(90):
+                time.sleep(1)
+                if not worker._avatar_process.is_alive():
+                    logger.error("Avatar worker process died during startup — check /tmp/liteavatar_child_error.txt")
+                    break
+                if i > 0 and i % 10 == 0:
+                    logger.info(f"  Still waiting... ({i}s elapsed)")
     
     def start_worker(self):
         for worker in self.lite_avatar_workers:

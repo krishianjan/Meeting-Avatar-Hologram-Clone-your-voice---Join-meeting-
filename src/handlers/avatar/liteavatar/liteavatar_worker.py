@@ -252,7 +252,12 @@ class LiteAvatarWorker:
             while True:
                 time.sleep(1)
         except Exception as e:
-            logger.error(f"Error in avatar process: {e}")
+            import traceback
+            tb = traceback.format_exc()
+            logger.error(f"Error in avatar process: {e}\n{tb}")
+            # also dump to file so it's visible even if loguru is not flushed
+            with open("/tmp/liteavatar_child_error.txt", "w") as f:
+                f.write(f"{e}\n\n{tb}")
         finally:
             if hasattr(self, 'shm_pool') and self.shm_pool is not None:
                 self.shm_pool.cleanup()

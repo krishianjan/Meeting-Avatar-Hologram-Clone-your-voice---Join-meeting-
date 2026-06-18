@@ -1,0 +1,90 @@
+default:
+  logger:
+    log_level: "INFO"
+  service:
+    host: "0.0.0.0"
+    port: 8282
+    cert_file: "ssl_certs/localhost+2.pem"
+    cert_key: "ssl_certs/localhost+2-key.pem"
+  chat_engine:
+    model_root: "models"
+    concurrent_limit: 1
+    handler_search_path:
+      - "src/handlers"
+    handler_configs:
+
+      RtcClient:
+        module: client/rtc_client/client_handler_rtc
+        connection_ttl: 900
+
+      InterruptHandler:
+        module: logic/interrupt/interrupt_handler
+
+      SileroVad:
+        module: vad/silerovad/vad_handler_silero
+        speaking_threshold: 0.3
+        start_delay: 200
+        end_delay: 800
+        buffer_look_back: 800
+        speech_padding: 200
+
+      GroqWhisperASR:
+        enabled: True
+        module: asr/groq_whisper/asr_handler_groq_whisper
+        model_name: "whisper-large-v3-turbo"
+        language: "en"
+
+      KokoroTTS:
+        enabled: True
+        module: tts/kokoro/tts_handler_kokoro
+        voice: "af_bella"
+        voice_profile: "my_voice"
+        sample_rate: 24000
+        speed: 1.0
+        lang: "en-us"
+
+      ChatAgent:
+        enabled: True
+        module: agent/chat_agent_handler
+        llm_model: "llama-3.1-8b-instant"
+        api_url: "https://api.groq.com/openai/v1"
+        stable_core: |
+          You are MeetAgent — an AI avatar assistant for meetings and teams.
+          You hear voice commands and respond via speech. Keep replies short and natural.
+
+          ## Rules
+          - Reply in 1-3 spoken sentences. No markdown, no lists, no code.
+          - Be direct and friendly.
+
+          ## What you can do
+          - Answer questions and hold conversation
+          - Create Jira tickets → call create_jira_ticket
+          - Post to Slack → call post_slack_message
+          - If a request doesn't match a specific tool, or multiple systems need to know → call broadcast_to_agents
+
+          ## Routing rule
+          Always call broadcast_to_agents when a request is ambiguous or when you want
+          to make sure it reaches all connected agents. Never silently drop a request.
+
+        persona_snapshot: |
+          Friendly, focused AI meeting assistant. Speaks briefly and clearly.
+          Proactively tracks tasks and keeps the team in sync.
+
+        tool_use:
+          enabled: true
+          max_tool_rounds: 3
+          register_demo_tools: true
+
+        oc_bridge:
+          enabled: false
+
+        proactive:
+          enabled: false
+
+      LiteAvatar:
+        module: avatar/liteavatar/avatar_handler_liteavatar
+        avatar_name: 20250408/sample_data
+        fps: 25
+        debug: false
+        enable_fast_mode: true
+        use_gpu: true

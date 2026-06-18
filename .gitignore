@@ -20,6 +20,36 @@ env.bak/
 venv.bak/
 ssl_certs/localhost.crt
 ssl_certs/localhost.key
+ssl_certs/localhost+2.pem
+ssl_certs/localhost+2-key.pem
+
+# Google OAuth credentials — never commit
+client_sa*.json
+*.apps.googleusercontent.com.json
+
+# Large model files — download separately (see scripts/download_models.sh)
+kokoro-v0_19.onnx
+voices.json
+*.onnx
+*.pt
+*.pb
+*.bin
+
+# Personal voice data — users generate their own
+meetagent/data/voice_profiles/
+
+# Session memory — runtime data, not source
+meetagent/data/memory/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Test artifacts
+_test_subprocess.py
+test_agents.py
+test_agents.sh
+test_pipeline.py
 
 **/sample_output.mp4
 results

@@ -73,6 +73,15 @@ def setup_demo():
 
 
 def main():
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"))
+    # Route whichever provider key is active into DASHSCOPE_API_KEY (what the LLM handler reads)
+    for key_var in ("GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY"):
+        val = os.getenv(key_var)
+        if val and not val.startswith("YOUR_"):
+            os.environ["DASHSCOPE_API_KEY"] = val
+            break
+
     args = parse_args()
     config_from_env = os.environ.get("OPEN_AVATAR_CHAT_CONFIG", None)
     if  config_from_env:

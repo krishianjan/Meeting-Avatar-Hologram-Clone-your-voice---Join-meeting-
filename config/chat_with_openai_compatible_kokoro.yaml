@@ -1,0 +1,54 @@
+default:
+  logger:
+    log_level: "INFO"
+  service:
+    host: "0.0.0.0"
+    port: 8282
+    cert_file: "ssl_certs/localhost+2.pem"
+    cert_key: "ssl_certs/localhost+2-key.pem"
+  chat_engine:
+    model_root: "models"
+    concurrent_limit: 1
+    handler_search_path:
+      - "src/handlers"
+    handler_configs:
+      RtcClient:
+        module: client/rtc_client/client_handler_rtc
+        connection_ttl: 900
+      InterruptHandler:
+        module: logic/interrupt/interrupt_handler
+      SileroVad:
+        module: vad/silerovad/vad_handler_silero
+        speaking_threshold: 0.3
+        start_delay: 200
+        end_delay: 800
+        buffer_look_back: 800
+        speech_padding: 200
+      GroqWhisperASR:
+        enabled: True
+        module: asr/groq_whisper/asr_handler_groq_whisper
+        model_name: "whisper-large-v3-turbo"
+        language: "en"
+      KokoroTTS:
+        enabled: True
+        module: tts/kokoro/tts_handler_kokoro
+        voice: "af_bella"
+        voice_profile: "my_voice"
+        sample_rate: 24000
+        speed: 1.0
+        lang: "en-us"
+      LLMOpenAICompatible:
+        enabled: True
+        module: llm/openai_compatible/llm_handler_openai_compatible
+        model_name: "llama-3.1-8b-instant"
+        api_url: "https://api.groq.com/openai/v1"
+        enable_video_input: False
+        history_length: 10
+        system_prompt: "You are a helpful AI voice assistant. Reply in 1-2 short sentences. Be concise — your response will be spoken aloud."
+      LiteAvatar:
+        module: avatar/liteavatar/avatar_handler_liteavatar
+        avatar_name: 20250408/sample_data
+        fps: 15
+        debug: false
+        enable_fast_mode: false
+        use_gpu: false
