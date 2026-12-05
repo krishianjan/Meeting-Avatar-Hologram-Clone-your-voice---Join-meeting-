@@ -10,7 +10,7 @@
 
 </div>
 
-MeetAgent is a voice-first meeting assistant and digital human project. It combines live speech transcription, an agent brain, meeting controls, business-tool integrations, and a WebRTC avatar pipeline in one self-hostable project. It is designed to turn spoken meeting requests into useful follow-up actions—not just another voice chatbot.
+MeetAgent is a voice  meeting assistant and digital human project. It combines live speech transcription, an agent brain, meeting controls, business-tool integrations, and a WebRTC avatar pipeline in one self-hostable project. It is designed to turn spoken meeting requests into useful follow-up actions—not just another voice chatbot.
 
 > **Project status:** This repository is under active development. Some meeting, voice, and integration paths depend on local devices, provider credentials, and configuration. Verify each integration in your environment before using it for important work.
 
